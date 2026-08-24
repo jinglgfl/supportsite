@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Support Site: DNS Records</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <style>
+      :root {
+        --lgfl-red: #e4010b;
+        --lgfl-grey: #484848;
+        --lgfl-surface: #f5f5f7;
+        --bs-dark-bg-subtle: #dadada;
+      }
+
+      body {
+        background-image: linear-gradient(to bottom right, #fff, #f9f9f9);
+        padding-bottom: 6rem;
+      }
+
+      .nav-link,
+      .nav-link:focus {
+        color: white;
+      }
+
+      .nav-link:hover {
+        color: rgb(213, 44, 44);
+      }
+
+      .form-select:focus,
+      .form-control:focus,
+      .accordion-button:focus {
+        border-color: rgb(213, 140, 140);
+        outline: 0;
+        box-shadow: 0 0 0 0.15rem rgba(213, 140, 140, 0.25);
+      }
+
+      .card {
+        transition: transform 0.3s ease-in-out;
+      }
+
+      .list-group {
+        font-weight: 500;
+      }
+
+      /* ---------- Page shell ---------- */
+      .page-wrap {
+        max-width: 1500px;
+      }
+
+      .breadcrumb-bar {
+        background-color: var(--lgfl-surface);
+        border-bottom: 1px solid #e3e3e6;
+        font-size: 0.8rem;
+      }
+
+      .breadcrumb-bar a {
+        color: #333;
+        text-decoration: none;
+      }
+
+      .breadcrumb-bar a:hover {
+        color: var(--lgfl-red);
+        text-decoration: underline;
+      }
+
+      /* ---------- Mail security strip ---------- */
+      .mail-strip {
+        border: 1px solid #e3e3e6;
+        border-radius: 0.375rem;
+        background: #fcfcfd;
+      }
+
+      .mail-strip-toggle {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem 1rem;
+        background: none;
+        border: 0;
+        padding: 0.5rem 0.75rem;
+        text-align: left;
+      }
+
+      .strip-label {
+        font-size: 0.7rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #6c757d;
+        font-weight: 600;
+      }
+
+      .strip-more {
+        margin-left: auto;
+        font-size: 0.78rem;
+        color: #6c757d;
+      }
+
+      .mchip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.8rem;
+        color: #212529;
+      }
+
+      .mdot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+      }
+
+      .mdot.ok { background: #198754; }
+      .mdot.warn { background: #d18700; }
+      .mdot.bad { background: var(--lgfl-red); }
+
+      .mail-detail-row {
+        font-size: 0.8rem;
+        padding: 0.2rem 0;
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+      }
+
+      .mail-detail-row strong { font-weight: 600; margin-right: 0.15rem; }
+
+      .mail-strip-toggle .bi-chevron-down { transition: transform 0.2s ease; }
+      .mail-strip-toggle[aria-expanded="true"] .bi-chevron-down { transform: rotate(180deg); }
+
+      /* ---------- Record type + state badges ---------- */
+      .type-badge {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        padding: 0.2rem 0.45rem;
+        border-radius: 0.25rem;
+        border: 1px solid transparent;
+        display: inline-block;
+        min-width: 3.4rem;
+        text-align: center;
+      }
+
+      .t-A     { background: #e7f1ff; color: #0a58ca; border-color: #cfe0ff; }
+      .t-AAAA  { background: #e7f1ff; color: #0a58ca; border-color: #cfe0ff; }
+      .t-CNAME { background: #e3f6f2; color: #0f6b5c; border-color: #c9ece5; }
+      .t-MX    { background: #f0e9fb; color: #59339d; border-color: #e0d4f5; }
+      .t-TXT   { background: #eeeeef; color: #3f3f46; border-color: #dedee0; }
+      .t-NS    { background: #e4e6ea; color: #1f2937; border-color: #d3d6dc; }
+      .t-SOA   { background: #e4e6ea; color: #1f2937; border-color: #d3d6dc; }
+      .t-SRV   { background: #fdeee6; color: #9a4413; border-color: #f8ddcd; }
+      .t-CAA   { background: #fdeee6; color: #9a4413; border-color: #f8ddcd; }
+
+      /* ---------- Table ---------- */
+      .dns-table {
+        font-size: 0.85rem;
+      }
+
+      .dns-table thead th {
+        background-color: var(--lgfl-grey);
+        color: #fff;
+        font-weight: 600;
+        font-size: 0.78rem;
+        white-space: nowrap;
+        border-bottom: none;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+      }
+
+      .dns-table thead th.sortable {
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .dns-table thead th.sortable:hover {
+        background-color: #5c5c5c;
+      }
+
+      .sort-icon {
+        margin-left: 0.3rem;
+        font-size: 0.72rem;
+        color: rgba(255, 255, 255, 0.6);
+      }
+
+      .dns-table thead th.sortable:hover .sort-icon {
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      .dns-table thead th.is-sorted {
+        background-color: #5c5c5c;
+      }
+
+      .dns-table thead th.is-sorted .sort-icon {
+        color: #fff;
+      }
+
+      .dns-table tbody tr.row-locked {
+        background-color: #f6f7f8;
+        color: #5c636a;
+      }
+
+      /* Every first cell is indented equally so names line up whether or not the
+         row carries the accent bar. */
+      .dns-table > :not(caption) > * > *:first-child {
+        padding-left: 0.85rem;
+      }
+
+      .dns-table tbody tr.row-locked td:first-child {
+        box-shadow: inset 3px 0 0 #b9bec4;
+      }
+
+      .dns-table tbody tr.row-locked .name-suffix {
+        color: #676e75;
+      }
+
+      .record-card.is-locked {
+        background-color: #f6f7f8;
+        border-left: 3px solid #b9bec4;
+        color: #5c636a;
+      }
+
+      .dns-table tbody tr:hover {
+        background-color: #f4f6f9;
+      }
+
+      .name-suffix { color: #6a7178; font-weight: 400; }
+
+      /* Info icon sits in a fixed gutter so values stay aligned down the column */
+      .info-dot,
+      .info-gutter {
+        display: inline-block;
+        width: 1.1rem;
+        flex-shrink: 0;
+        align-self: flex-start;
+      }
+
+      .info-dot {
+        border: 0;
+        background: none;
+        padding: 0;
+        color: #8a9099;
+        font-size: 0.85rem;
+        line-height: 1.45;
+      }
+
+      .info-dot:hover,
+      .info-dot:focus-visible {
+        color: var(--lgfl-red);
+      }
+
+      .info-dot:focus-visible {
+        outline: 2px solid rgba(213, 140, 140, 0.6);
+        outline-offset: 2px;
+        border-radius: 2px;
+      }
+
+      .dns-popover {
+        --bs-popover-max-width: 320px;
+        --bs-popover-font-size: 0.8rem;
+        --bs-popover-header-font-size: 0.8rem;
+      }
+
+      .dns-popover .popover-header {
+        font-weight: 600;
+        background-color: var(--lgfl-surface);
+      }
+
+      .dns-table td.col-meta {
+        color: #6c757d;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Result count and the toggle share a size and sit on one centre line */
+      .toolbar-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem 1rem;
+        font-size: 0.8125rem;
+      }
+
+      .toolbar-switch {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding-left: 0;
+        margin-bottom: 0;
+        min-height: 0;
+      }
+
+      .toolbar-switch .form-check-input {
+        margin: 0;
+        float: none;
+      }
+
+      .toolbar-switch .form-check-label {
+        margin: 0;
+        line-height: 1.2;
+      }
+
+      .record-summary {
+        display: grid;
+        grid-template-columns: 6.5rem 1fr;
+        gap: 0.3rem 0.75rem;
+        margin: 0;
+        font-size: 0.8rem;
+      }
+
+      .record-summary dt {
+        font-weight: 600;
+        color: #6a7178;
+      }
+
+      .record-summary dd {
+        margin: 0;
+        word-break: break-all;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      .prio {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        color: #6a7178;
+      }
+
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.8rem;
+        word-break: break-all;
+      }
+
+      .value-wrap {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.35rem;
+      }
+
+      .value-text {
+        flex: 1 1 auto;
+        min-width: 0;
+        white-space: normal;
+        word-break: break-all;
+      }
+
+      /* max-width:0 lets the percentage column widths win, so long values
+         ellipsis instead of forcing the table to scroll sideways */
+      .dns-table td.name-cell,
+      .dns-table td.value-cell {
+        max-width: 0;
+      }
+
+      .dns-table td.name-cell {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .btn-icon {
+        --bs-btn-padding-y: 0.15rem;
+        --bs-btn-padding-x: 0.4rem;
+        --bs-btn-font-size: 0.78rem;
+      }
+
+      /* ---------- Mobile record cards ---------- */
+      .record-card {
+        border: 1px solid #e3e3e6;
+        border-radius: 0.375rem;
+        background: #fff;
+      }
+
+      .record-card:hover {
+        transform: none;
+      }
+
+      .diff-old {
+        background: #fdeaea;
+        text-decoration: line-through;
+        text-decoration-color: #a51019;
+      }
+
+      .diff-new {
+        background: #e6f4ea;
+      }
+
+      .filter-chip {
+        --bs-btn-padding-y: 0.2rem;
+        --bs-btn-padding-x: 0.55rem;
+        --bs-btn-font-size: 0.78rem;
+        display: inline-flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem;
+        flex: 0 0 auto;
+        width: 5.9rem;
+      }
+
+      .chip-count {
+        font-size: 0.7rem;
+        font-weight: 600;
+        opacity: 0.6;
+        font-variant-numeric: tabular-nums;
+        min-width: 1.1rem;
+        text-align: right;
+      }
+
+      .filter-chip.active .chip-count { opacity: 0.85; }
+
+      .legend-key {
+        font-size: 0.78rem;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .card {
+          transition: none;
+        }
+      }
+
+      @media print {
+        nav, .breadcrumb-bar, .no-print { display: none !important; }
+      }
+    </style>
+  </head>
+
+  <nav class="navbar navbar-expand bg-dark d-sm-block" style="border-bottom: rgba(72, 72, 72, 1) 2px solid">
+    <div class="container-fluid">
+      <a class="navbar-brand mx-auto ms-md-0" href="/secure/default.aspx">
+        <img src="data:image/png;base64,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" alt="LGfL Logo" style="width: 140px" />
+      </a>
+      <div class="w-100 justify-content-center d-none d-lg-flex" id="navbarText">
+        <ul class="navbar-nav mb-0" style="font-family: Arial">
+          <li class="nav-item"><a class="nav-link" href="https://lgfl.net/smartbuy/connectivity" target="_blank">Connectivity</a></li>
+          <li class="nav-item"><a class="nav-link" href="https://lgfl.net/security" target="_blank">Cyber Security</a></li>
+          <li class="nav-item"><a class="nav-link" href="https://lgfl.net/safeguarding" target="_blank">Safeguarding</a></li>
+          <li class="nav-item"><a class="nav-link" href="https://lgfl.net/educators" target="_blank">Teaching</a></li>
+          <li class="nav-item"><a class="nav-link" href="https://www.lgfl.net/training" target="_blank">Training</a></li>
+          <li class="nav-item"><a class="nav-link" href="https://lgfl.net/home/about-us" target="_blank">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="/secure/guide/WebGuide/Help.html">User Guide</a></li>
+        </ul>
+      </div>
+      <img class="mx-auto me-md-0 d-none d-sm-block" src="data:image/webp;base64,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" alt="SuperCloud Logo" style="height: 65px" />
+    </div>
+  </nav>
+
+  <body>
+    <!-- Secondary service navigation -->
+    <div class="navbar navbar-expand-xl navbar-dark" style="background-color: #484848 !important">
+      <div class="container-fluid d-flex justify-content-between">
+        <div class="d-flex justify-content-center d-xl-none w-100">
+          <button class="navbar-toggler d-flex align-items-center gap-2" style="color: white" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+            <span>View Support Navigation</span>
+          </button>
+        </div>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <ul class="navbar-nav mx-auto mb-2 mb-lg-0 justify-content-center">
+            <li class="nav-item"><a class="nav-link" href="/secure/myacc/default.aspx">My Account</a></li>
+            <li class="nav-item"><a class="nav-link" href="/secure/status/default.aspx">Network Status</a></li>
+            <li class="nav-item"><a class="nav-link active fw-semibold" href="/secure/servicedesk/default.aspx">Service Desk</a></li>
+            <li class="nav-item"><a class="nav-link" href="/secure/webscreen/default.aspx">Web Filtering</a></li>
+            <li class="nav-item"><a class="nav-link" href="/secure/user/default.aspx">User Accounts</a></li>
+            <li class="nav-item"><a class="nav-link" href="/secure/email/default.aspx">Email</a></li>
+            <li class="nav-item"><a class="nav-link" href="/secure/panlondon/default.aspx">Pan London</a></li>
+            <li class="nav-item"><a class="nav-link" href="/secure/usofx/default.aspx">USO-FX</a></li>
+            <li class="nav-item"><a class="nav-link" href="/secure/resourceroot/default.aspx">Resources</a></li>
+            <li class="nav-item"><a class="nav-link" href="/secure/logout.aspx">Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Breadcrumb / utility strip -->
+    <div class="breadcrumb-bar py-2">
+      <div class="page-wrap mx-auto px-3">
+        <a href="/secure/default.aspx">Home</a> <span class="text-muted">/</span>
+        <a href="/secure/servicedesk/default.aspx">Service Desk</a> <span class="text-muted">/</span>
+        <span class="fw-semibold">DNS records</span>
+      </div>
+    </div>
+
+    <div class="page-wrap mx-auto px-3 pt-3">
+      <!-- Establishment context -->
+      <div class="row g-3 mb-3">
+        <div class="col-12 col-md-4 col-lg-3">
+          <label for="authority" class="form-label small fw-semibold mb-1">Authority/Group</label>
+          <select class="form-select form-select-sm" id="authority">
+            <option selected>LGfL Trust</option>
+            <option>London Borough of Bromley</option>
+            <option>London Borough of Croydon</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-4 col-lg-3">
+          <label for="establishment" class="form-label small fw-semibold mb-1">Establishment</label>
+          <select class="form-select form-select-sm" id="establishment">
+            <option selected>London Grid for Learning (998-0000)</option>
+            <option>Darrick Wood School (305-4021)</option>
+            <option>St Mary Cray Primary Academy (305-2019)</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-4 col-lg-3">
+          <label for="jumpDfe" class="form-label small fw-semibold mb-1">Jump to DfE</label>
+          <div class="input-group input-group-sm">
+            <input type="text" class="form-control" id="jumpDfe" placeholder="e.g. 305-4021" />
+            <button class="btn btn-outline-secondary" type="button">Find</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page heading -->
+      <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3">
+        <h4 class="mb-0">DNS records</h4>
+        <a href="#" class="btn btn-outline-secondary btn-sm" id="faqBtn">
+          <i class="bi bi-question-circle me-1"></i>DNS help
+        </a>
+      </div>
+
+      <!-- Domain selector -->
+      <div class="row g-3 mb-3">
+        <div class="col-12 col-md-4 col-lg-3">
+          <label for="domainSelect" class="form-label small fw-semibold mb-1">Domain</label>
+          <select class="form-select form-select-sm" id="domainSelect">
+            <option value="lgflmail.org" selected>lgflmail.org</option>
+            <option value="darrickwood.bromley.sch.uk">darrickwood.bromley.sch.uk</option>
+            <option value="stmarycray.lgflmail.org">stmarycray.lgflmail.org</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Mail security summary -->
+      <div class="mail-strip mb-3">
+        <button class="mail-strip-toggle collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mailDetail" aria-expanded="false" aria-controls="mailDetail">
+          <span class="strip-label">Mail security</span>
+          <span class="mchip"><span class="mdot ok"></span>MailProtect</span>
+          <span class="mchip"><span class="mdot ok"></span>DKIM</span>
+          <span class="mchip"><span class="mdot warn"></span>SPF</span>
+          <span class="mchip"><span class="mdot bad"></span>DMARC</span>
+          <span class="strip-more">2 need attention <i class="bi bi-chevron-down"></i></span>
+        </button>
+        <div class="collapse" id="mailDetail">
+          <div class="px-3 pb-3 pt-1">
+            <div class="mail-detail-row"><span class="mdot ok"></span><span><span><strong>MailProtect</strong> Domain active. Inbound mail is filtered before it reaches your mailboxes.</span></span></div>
+            <div class="mail-detail-row"><span class="mdot ok"></span><span><span><strong>DKIM</strong> Signing configured, set up in case <a href="#" class="text-decoration-none">688868</a>.</span></span></div>
+            <div class="mail-detail-row"><span class="mdot warn"></span><span><span><strong>SPF</strong> Published but ends <span class="mono">~all</span>, so spoofed mail is tagged rather than rejected.</span></span></div>
+            <div class="mail-detail-row"><span class="mdot bad"></span><span><span><strong>DMARC</strong> Set to <span class="mono">p=none</span>, which only monitors. It does not stop anyone spoofing your domain.</span></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="row g-2 align-items-center mb-2">
+        <div class="col-12 col-lg-4">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+            <input type="search" class="form-control" id="searchInput" placeholder="Search name, type or value" aria-label="Search DNS records" />
+            <button class="btn btn-outline-secondary" type="button" id="clearSearch" title="Clear search"><i class="bi bi-x-lg"></i></button>
+          </div>
+        </div>
+        <div class="col-12 col-lg-8 d-flex flex-wrap gap-2 justify-content-lg-end align-items-center">
+          <div class="d-flex flex-wrap gap-1" role="group" aria-label="Filter by record type" id="typeFilters"></div>
+          <button class="btn btn-danger btn-sm" style="background-color: var(--lgfl-red); border-color: var(--lgfl-red)" id="addRecordBtn" type="button">
+            <i class="bi bi-plus-lg me-1"></i>Add record
+          </button>
+        </div>
+      </div>
+
+      <!-- Table action row -->
+      <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between mb-2 pt-2 border-top">
+        <div class="toolbar-meta text-muted">
+          <span id="resultCount"></span>
+          <div class="form-check form-switch toolbar-switch">
+            <input class="form-check-input" type="checkbox" id="hideManaged" />
+            <label class="form-check-label" for="hideManaged">Hide LGfL-managed records</label>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <span class="small text-muted" id="lastChecked"></span>
+          <button class="btn btn-outline-dark btn-sm" id="refreshBtn" type="button">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+          </button>
+          <button class="btn btn-outline-dark btn-sm" id="exportBtn" type="button">
+            <i class="bi bi-download me-1"></i>Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop table -->
+      <div class="card shadow-sm d-none d-lg-block mb-3">
+        <div class="table-responsive" style="max-height: 65vh; overflow-y: auto">
+          <table class="table table-sm align-middle mb-0 dns-table" id="recordTable">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="name" style="width: 24%">Record <i class="bi bi-arrow-down-up sort-icon"></i></th>
+                <th class="sortable" data-sort="type" style="width: 80px">Type <i class="bi bi-arrow-down-up sort-icon"></i></th>
+                <th style="width: 46%">Value</th>
+                <th class="sortable" data-sort="ttl" style="width: 78px">TTL <i class="bi bi-arrow-down-up sort-icon"></i></th>
+                <th class="sortable" data-sort="updated" style="width: 104px">Updated <i class="bi bi-arrow-down-up sort-icon"></i></th>
+                <th class="text-end" style="width: 108px">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="recordTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Mobile cards -->
+      <div class="d-lg-none mb-3" id="recordCards"></div>
+
+      <div id="emptyState" class="text-center text-muted py-5 d-none">
+        <i class="bi bi-search fs-2 d-block mb-2 opacity-50"></i>
+        <p class="mb-1 fw-semibold">No records match your filters</p>
+        <p class="small mb-0">Try a different search term, or clear the type filters.</p>
+      </div>
+
+      <!-- Change log -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <button class="btn btn-link text-decoration-none p-0 text-reset fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#changeLog" aria-expanded="false">
+            <i class="bi bi-clock-history me-1"></i>Change log
+          </button>
+          <span class="small text-muted">Last 12 months</span>
+        </div>
+        <div class="collapse" id="changeLog">
+          <div class="table-responsive" style="max-height: 40vh; overflow-y: auto">
+            <table class="table table-sm mb-0 dns-table">
+              <thead>
+                <tr>
+                  <th style="width: 150px">Date/time</th>
+                  <th style="width: 90px">Action</th>
+                  <th style="width: 80px">Type</th>
+                  <th>Record</th>
+                  <th>Change</th>
+                  <th style="width: 190px">Requested by</th>
+                </tr>
+              </thead>
+              <tbody id="changeLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Add / Edit record modal ============ -->
+    <div class="modal fade" id="recordModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header bg-dark text-white">
+            <h1 class="modal-title fs-5" id="recordModalTitle">Add record</h1>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="alert alert-secondary py-2 small d-none" id="recordNote">
+              <i class="bi bi-info-circle me-1"></i>
+              <span id="recordNoteText"></span>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-4">
+                <label for="fType" class="form-label small fw-semibold mb-1">Type</label>
+                <select class="form-select" id="fType"></select>
+              </div>
+              <div class="col-12 col-md-8">
+                <label for="fName" class="form-label small fw-semibold mb-1">Name</label>
+                <div class="input-group">
+                  <input type="text" class="form-control mono" id="fName" placeholder="www" autocomplete="off" />
+                  <span class="input-group-text mono" id="fNameSuffix">.lgflmail.org</span>
+                </div>
+                <div class="form-text">Leave blank for the domain itself.</div>
+                <div class="invalid-feedback d-block small text-danger" id="fNameError"></div>
+              </div>
+
+              <div class="col-12">
+                <label for="fValue" class="form-label small fw-semibold mb-1" id="fValueLabel">Value</label>
+                <textarea class="form-control mono" id="fValue" rows="3" placeholder="5.150.105.12"></textarea>
+                <div class="form-text" id="fValueHint">The IPv4 address this name should resolve to.</div>
+                <div class="invalid-feedback d-block small text-danger" id="fValueError"></div>
+              </div>
+
+              <div class="col-6 col-md-4 d-none" id="priorityWrap">
+                <label for="fPriority" class="form-label small fw-semibold mb-1">Priority</label>
+                <input type="number" class="form-control" id="fPriority" value="10" min="0" max="65535" />
+              </div>
+
+              <div class="col-6 col-md-4">
+                <label for="fTtl" class="form-label small fw-semibold mb-1">TTL</label>
+                <select class="form-select" id="fTtl">
+                  <option value="300">5 minutes (300)</option>
+                  <option value="1800">30 minutes (1800)</option>
+                  <option value="3600" selected>1 hour (3600)</option>
+                  <option value="7200">2 hours (7200)</option>
+                  <option value="86400">1 day (86400)</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <div id="validationPanel"></div>
+                <div class="form-check d-none" id="ackWrap">
+                  <input class="form-check-input" type="checkbox" id="fAck" />
+                  <label class="form-check-label small" for="fAck">
+                    I've read the warnings above and I still want to save this change.
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer justify-content-between">
+            <button type="button" class="btn btn-outline-danger btn-sm d-none" id="deleteFromModal">
+              <i class="bi bi-trash3 me-1"></i>Delete record
+            </button>
+            <div class="ms-auto d-flex gap-2">
+              <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+              <button type="button" class="btn btn-dark" id="saveRecordBtn">Add record</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Delete confirm modal ============ -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-dark text-white">
+            <h1 class="modal-title fs-5">Delete record</h1>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <p class="small">This record will be removed from the zone. Changes take up to the TTL to reach every DNS server.</p>
+            <div class="border rounded p-2 bg-light" id="deletePreview"></div>
+            <div class="alert alert-danger py-2 small mt-3 d-none" id="deleteImpact"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete record</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Locked record explainer modal ============ -->
+    <div class="modal fade" id="lockedModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-dark text-white">
+            <h1 class="modal-title fs-5">This record is managed by LGfL</h1>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="border rounded p-2 bg-light mb-3" id="lockedPreview"></div>
+            <p class="small mb-2" id="lockedReason"></p>
+            <p class="small text-muted mb-0">If you need this changed, log a support case and the Service Desk will handle it.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Close</button>
+            <a href="/secure/support/support_raise.aspx" class="btn btn-dark">Log a support case</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toasts -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1090">
+      <div id="appToast" class="toast align-items-center text-bg-dark border-0" role="status" aria-live="polite" aria-atomic="true">
+        <div class="d-flex">
+          <div class="toast-body" id="appToastBody"></div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+/* =====================================================================
+   LGfL Support Site - DNS records (mockup)
+   All data below is sample data held in the browser. No API calls.
+   ===================================================================== */
+
+(function () {
+  "use strict";
+
+  var DOMAIN = "lgflmail.org";
+
+  /* -------------------------------------------------------------------
+     Editability model
+     open   - school can edit and delete
+     locked - read only, LGfL/Atomwide managed
+     A record may also carry a "note", shown in the edit dialog as context.
+     ------------------------------------------------------------------- */
+
+  var records = [
+    { name: "blackberry", type: "A", value: "5.150.105.12", ttl: 3600, updated: "2020-09-21T14:15:33" },
+    { name: "ics", type: "A", value: "5.150.105.247", ttl: 3600, updated: "2020-09-21T14:15:33" },
+    { name: "imap", type: "CNAME", value: "mail.lgflmail.org", ttl: 3600, updated: "2020-09-21T14:15:33" },
+    { name: "imap4", type: "CNAME", value: "mail.lgflmail.org", ttl: 3600, updated: "2020-09-21T14:15:33" },
+    { name: "@", type: "MX", priority: 10, value: "mx.lgflmail.org", ttl: 3600, updated: "2026-07-31T11:01:15" },
+    { name: "@", type: "NS", value: "dns10.qzxyz.com", ttl: 3600, updated: "2020-09-21T14:15:33" },
+    { name: "@", type: "NS", value: "dns7.qzxyz.com", ttl: 3600, updated: "2020-09-21T14:15:33" },
+    { name: "@", type: "NS", value: "dns8.qzxyz.com", ttl: 3600, updated: "2020-09-21T14:15:33" },
+    { name: "@", type: "SOA", value: "dns7.qzxyz.com hostmaster.atomwide.com 2026073104 14400 3600 604800 3600", ttl: 3600, updated: "2026-07-31T11:08:15" },
+    { name: "@", type: "TXT", value: "adobe-idp-site-verification=8a18f5c1d4d36bcfa90b9732d9998c6fa42c7bf588b99f6a35f8335456f1da7f", ttl: 3600, updated: "2020-09-21T14:15:33" },
+    { name: "@", type: "TXT", value: "apple-domain-verification=bzZffLZh791JFneD", ttl: 3600, updated: "2021-11-10T16:03:38" },
+    { name: "@", type: "TXT", value: "apple-domain-verification=F4mUYeDRS1boQ6et", ttl: 3600, updated: "2021-05-05T13:22:00" },
+    { name: "@", type: "TXT", value: "eR2S/fnVmXA0EixsX3j+JWnXOHCv4YSQvtwgubpfrY8=", ttl: 3600, updated: "2020-09-21T14:15:33" },
+    { name: "@", type: "TXT", value: "globalsign-domain-verification=m8VS_3_Dtx8BsXUhlQ-7kVCOPZZU1o3iOYGo96Lb61", ttl: 3600, updated: "2025-11-05T11:49:30" },
+    { name: "@", type: "TXT", value: "MS=5B1F853390285181994EA65D04EA2694035AE378E", ttl: 3600, updated: "2024-01-12T16:47:15" },
+    { name: "@", type: "TXT", value: "QuoVadis=071389a9-30fe-4276-b096-cebf290a35f2", ttl: 3600, updated: "2020-09-21T14:15:33" },
+    { name: "@", type: "TXT", value: "sophos-domain-verification=3d5f35ad7bb097164218efa0ea5b3f3a1f667d0e937968ab6a4ded7aab01e7d6", ttl: 3600, updated: "2023-06-13T10:57:39" },
+    { name: "@", type: "TXT", value: "v=spf1 a:mailrelay.lgfl.org.uk a:out.mailprotect.org.uk ip4:159.183.204.6 ip4:168.245.59.25 ip4:50.31.43.182 ~all", ttl: 3600, updated: "2026-07-31T11:07:29", note: "This is your SPF record. It lists who is allowed to send mail as @lgflmail.org. The LGfL entries must stay or your own mail will start failing checks at other organisations." },
+    { name: "@", type: "TXT", value: "_globalsign-domain-verification=c-iEUqwO60JErCA9URYB5mKjkqVT6hYaSXe8ziUcf", ttl: 3600, updated: "2025-11-04T14:17:15" },
+    { name: "list", type: "A", value: "5.150.105.25", ttl: 3600, updated: "2020-09-21T14:15:33" },
+    { name: "lists", type: "MX", priority: 10, value: "list.lgflmail.org", ttl: 3600, updated: "2020-09-21T14:15:34", note: "Mail routing record. Check with the Service Desk before changing where list mail is delivered." },
+    { name: "localhost", type: "A", value: "127.0.0.1", ttl: 3600, updated: "2020-09-21T14:15:33" },
+    { name: "mail", type: "A", value: "5.150.105.235", ttl: 7200, updated: "2024-01-17T07:55:33" },
+    { name: "mailprotect._domainkey", type: "TXT", value: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1pjuIlSfgbWNKdFv1Fm5aTKvdubBMyCq1xI9OLF3QBsyVpZrCctDX1m7cTPmK9QXQCLfwrE4KEKqr1ucxim3TqOXUEj6oCvCxaIv9qfayTxGTs5f/BX99SoGRuLWotHHns4A+SBRKN0kIdiUEfcZ9a2c+O3BBWVxSD6EsfAJtvhoC7McyAI48ZI6bsoNGqVF6ZxaAregvYdjxRHqZJyKhqoOR3EPQ7DO086yBWGiHZbQhKyKJixCpctokmKtlb/kLCMozwEObxtcLLdT1BXtXjyreQUB7walYsfgQAePHgboq0rPVEs6IrkOrZs1gRARKtMz4SM1ev7oUqdkzPQIDAQAB", ttl: 3600, updated: "2026-07-31T11:08:15" },
+    { name: "mx", type: "A", value: "5.150.104.6", ttl: 3600, updated: "2020-09-21T14:15:35" },
+    { name: "mx", type: "TXT", value: "globalsign-domain-verification=m8VS_3_Dtx8BsXUhlQ-7kVCOPZZU1o3iOYGo96Lb61", ttl: 3600, updated: "2025-11-05T11:52:37" },
+    { name: "mx2", type: "A", value: "5.150.104.7", ttl: 3600, updated: "2020-09-21T14:15:35" },
+    { name: "pop", type: "A", value: "5.150.105.233", ttl: 3600, updated: "2020-09-21T14:15:33" },
+    { name: "pop3", type: "A", value: "5.150.105.235", ttl: 3600, updated: "2020-09-21T14:15:33" },
+    { name: "smtp", type: "A", value: "5.150.105.221", ttl: 3600, updated: "2020-09-21T14:15:35" },
+    { name: "_0cf87363d7966a25afc64e41e66bfa193", type: "CNAME", value: "850ea061ee2185adf410c1748d126935.5ff9817e560a17b9325015b5bbd4ccf6.sectigo.com", ttl: 3600, updated: "2023-11-06T09:20:30" },
+    { name: "_53084088faba6dbf8533a8d23677d5e8", type: "CNAME", value: "78173a522870a09ec1e84b164f943a0b.bdea476a6319221d0718eb0b5d1346f9.sectigo.com", ttl: 3600, updated: "2021-10-18T09:32:24" },
+    { name: "_8ce260e48aa1b5b0ffc4eb2f4ad42ce7", type: "CNAME", value: "8571b3cdd852ad33d4b23a7b5638920f.d4d4e46320675574724a188ba0c37042.sectigo.com", ttl: 3600, updated: "2021-12-01T12:32:00" },
+    { name: "_autodiscover._tcp", type: "SRV", priority: 10, value: "0 443 mail.lgflmail.org", ttl: 3600, updated: "2026-07-31T11:07:14" },
+    { name: "_dmarc", type: "TXT", value: "v=DMARC1; p=none; rua=mailto:g1pziczh@ag.eu.dmarcian.com;", ttl: 3600, updated: "2025-12-15T10:58:25", note: "This is your DMARC policy. It tells other mail systems what to do with mail that fails checks, and where to send reports. Get it wrong and legitimate school mail can be rejected." }
+  ];
+
+  var changeLog = [
+    { when: "2026-07-31T11:08:15", action: "UPDATE", type: "TXT", record: "mailprotect._domainkey", change: "DKIM public key rotated", by: "MailProtect (automated)" },
+    { when: "2026-07-31T11:07:29", action: "INSERT", type: "TXT", record: "@", change: "SPF record published", by: "LGfL Service Desk, case 688868" },
+    { when: "2026-07-31T11:07:14", action: "INSERT", type: "SRV", record: "_autodiscover._tcp", change: "Autodiscover record added", by: "LGfL Service Desk, case 688868" },
+    { when: "2025-12-15T10:58:25", action: "UPDATE", type: "TXT", record: "_dmarc", change: "Report address changed to dmarcian", by: "LGfL Service Desk, case 671204" },
+    { when: "2025-11-05T11:52:37", action: "INSERT", type: "TXT", record: "mx", change: "GlobalSign verification added", by: "Nominated Contact, case 663981" },
+    { when: "2025-11-04T14:17:15", action: "INSERT", type: "TXT", record: "@", change: "GlobalSign verification added", by: "Nominated Contact, case 663980" },
+    { when: "2024-01-17T07:55:33", action: "UPDATE", type: "A", record: "mail", change: "5.150.105.230 to 5.150.105.235", by: "Atomwide platform migration" },
+    { when: "2024-01-12T16:47:15", action: "INSERT", type: "TXT", record: "@", change: "Microsoft 365 verification added", by: "Nominated Contact, case 602118" }
+  ];
+
+  var TYPES = ["A", "AAAA", "CNAME", "MX", "TXT", "NS", "SOA", "SRV", "CAA"];
+  var state = {
+    search: "", types: [], hideManaged: false,
+    sortKey: "name", sortDir: 1, editIndex: null
+  };
+
+  /* ---------------------------- helpers ---------------------------- */
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function fqdn(r) { return r.name === "@" ? DOMAIN : r.name + "." + DOMAIN; }
+
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    var pad = function (n) { return n < 10 ? "0" + n : "" + n; };
+    return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+
+  function fmtDay(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    var pad = function (n) { return n < 10 ? "0" + n : "" + n; };
+    return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear();
+  }
+
+  function fmtTtl(s) {
+    if (s % 86400 === 0) return (s / 86400) + (s === 86400 ? " day" : " days");
+    if (s % 3600 === 0) return (s / 3600) + (s === 3600 ? " hour" : " hours");
+    if (s % 60 === 0) return (s / 60) + " min";
+    return s + " sec";
+  }
+
+  function toast(msg) {
+    $("appToastBody").innerHTML = msg;
+    bootstrap.Toast.getOrCreateInstance($("appToast"), { delay: 4500 }).show();
+  }
+
+  /* ------- plain-English explanation shown behind the info icon ------- */
+
+  var CERT_BODY = "A certificate authority uses this to confirm you control the domain before it issues a certificate. Deleting it can stop a certificate renewing, which would leave a site showing security warnings.";
+
+  function purposeOf(r) {
+    var v = r.value, n = r.name;
+
+    if (r.type === "TXT") {
+      if (/^v=spf1/i.test(v)) return { title: "SPF: who may send mail as this domain",
+        body: "Receiving mail systems check this list before accepting mail that claims to be from you. The LGfL entries must stay, or mail you send through LGfL will start failing checks at other organisations." };
+      if (/^v=DKIM1/i.test(v)) return { title: "DKIM signing key",
+        body: "MailProtect publishes this public key so other mail systems can confirm your outgoing mail hasn't been tampered with in transit. LGfL rotates the key, so it's read only." };
+      if (/^v=DMARC1/i.test(v)) return { title: "DMARC policy",
+        body: "Tells other mail systems what to do with mail from your domain that fails SPF and DKIM checks, and where to send the reports." };
+      if (/^MS=/.test(v)) return { title: "Microsoft 365 domain verification",
+        body: "Microsoft asked you to add this to prove you own the domain. It can be removed once verification is complete, though leaving it does no harm." };
+      if (/^apple-domain-verification/i.test(v)) return { title: "Apple domain verification",
+        body: "Proves domain ownership to Apple, usually for Apple Business Manager or Apple Pay on a website." };
+      if (/^adobe-idp-site-verification/i.test(v)) return { title: "Adobe domain verification",
+        body: "Proves domain ownership to Adobe so the domain can be linked to your Adobe organisation for single sign-on." };
+      if (/globalsign-domain-verification/i.test(v)) return { title: "GlobalSign certificate validation", body: CERT_BODY };
+      if (/^QuoVadis=/i.test(v)) return { title: "QuoVadis certificate validation", body: CERT_BODY };
+      if (/^sophos-domain-verification/i.test(v)) return { title: "Sophos domain verification",
+        body: "Proves domain ownership to Sophos Central so the domain can be managed there." };
+      if (/^google-site-verification/i.test(v)) return { title: "Google domain verification",
+        body: "Proves domain ownership to Google, usually for Search Console or Google Workspace." };
+      if (/^[A-Za-z0-9+/]{30,}={0,2}$/.test(v)) return { title: "Verification token, provider not recognised",
+        body: "This looks like a domain ownership token but we can't tell which service issued it. Check what it's for before removing it." };
+      return null;
+    }
+
+    if (r.type === "CNAME") {
+      if (/sectigo\.com\.?$/i.test(v)) return { title: "Sectigo certificate validation", body: CERT_BODY };
+      if (/^_/.test(n)) return { title: "Third-party validation record",
+        body: "An external service asked you to add this so it could confirm you control the domain." };
+      return { title: "Alias",
+        body: "Points this name at another name. Anyone visiting " + fqdn(r) + " will be sent wherever " + v + " resolves to." };
+    }
+
+    if (r.type === "MX") return { title: "Mail exchanger",
+      body: "Where email for this domain is delivered. Priority sets the order servers are tried, lowest first." };
+
+    if (r.type === "NS") return { title: "Name server",
+      body: "One of the servers that answers DNS queries for this domain. Set at the registry and maintained by LGfL." };
+
+    if (r.type === "SOA") return { title: "Start of authority",
+      body: "Generated automatically. The long number is the zone serial, which goes up every time anything in the zone changes." };
+
+    if (r.type === "SRV") {
+      if (/^_autodiscover/.test(n)) return { title: "Autodiscover",
+        body: "Lets Outlook and phones find your mail server settings automatically when someone sets up their email." };
+      return { title: "Service record", body: "Tells software where to find a particular service on your domain." };
+    }
+
+    if (r.type === "A" && /^127\./.test(v)) return { title: "Loopback address",
+      body: "Points back at whatever machine is asking. Harmless, but usually left over from an old zone template." };
+
+    return null;
+  }
+
+  function purposeText(r) {
+    var p = purposeOf(r);
+    return p ? p.title + " " + p.body : "";
+  }
+
+  /* ------------------- which records a school may not edit -------------------
+
+     Three rules, evaluated per record. No derived state, no traversal.
+
+       1. LOCKED_TYPES  - record types that are never editable
+       2. RESERVED_HOSTS - host names owned by LGfL (A, AAAA and CNAME only)
+       3. DKIM          - any TXT whose value starts with v=DKIM1
+
+     Rule 2 is not optional. MX is a locked type, but an MX record only names a
+     host: mx.lgflmail.org. If that host's A record stayed editable, mail could be
+     redirected by changing the A record and never touching the MX at all.
+
+     If the MX or SRV targets for a zone ever change, RESERVED_HOSTS must change
+     with them.
+     --------------------------------------------------------------------------- */
+
+  var LOCKED_TYPES = ["SOA", "NS", "MX", "SRV"];
+
+  // Types a school may create. A locked type is never editable, so allowing one
+  // to be added would leave the school unable to undo its own change.
+  var ADDABLE_TYPES = ["A", "AAAA", "CNAME", "TXT", "CAA"].filter(function (ty) {
+    return LOCKED_TYPES.indexOf(ty) === -1;
+  });
+
+  // Applies only to records that resolve to a host. A verification TXT sitting
+  // on one of these names is harmless and stays editable.
+  var RESERVED_HOSTS = ["mail", "mx"];
+  var HOST_TYPES = ["A", "AAAA", "CNAME"];
+
+  var LOCK_REASONS = {
+    SOA: "The start of authority record is generated automatically from the zone itself. Nothing here is set by hand.",
+    NS: "Name server delegation is set at the registry and maintained by LGfL. Changing it would take the whole domain offline.",
+    MX: "Inbound mail is routed through MailProtect for filtering. Redirecting MX would send mail past filtering and safeguarding controls.",
+    SRV: "Service records let Outlook and phones find your mail server automatically. They're kept in step with the mail platform by LGfL.",
+    HOST: "This host name belongs to the LGfL mail platform. Locked records point at it, so it can't be edited here either.",
+    DKIM: "This is the DKIM key MailProtect publishes so other mail systems can verify your outgoing mail. LGfL rotates it."
+  };
+
+  // DKIM keys are published and rotated by MailProtect
+  function isDkim(r) { return r.type === "TXT" && /^v=DKIM1/i.test(r.value); }
+
+  function isReservedHost(r) {
+    return HOST_TYPES.indexOf(r.type) > -1 &&
+           RESERVED_HOSTS.indexOf(String(r.name).toLowerCase()) > -1;
+  }
+
+  function isLocked(r) {
+    return LOCKED_TYPES.indexOf(r.type) > -1 || isReservedHost(r) || isDkim(r);
+  }
+
+  function lockReason(r) {
+    if (LOCKED_TYPES.indexOf(r.type) > -1) return LOCK_REASONS[r.type];
+    if (isDkim(r)) return LOCK_REASONS.DKIM;
+    return LOCK_REASONS.HOST;
+  }
+
+  /* ---------------------------- validation ---------------------------- */
+
+  var RE = {
+    ipv4: /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/,
+    ipv6: /^[0-9a-fA-F:]+$/,
+    host: /^(\*\.)?([a-zA-Z0-9_]([a-zA-Z0-9_-]{0,61}[a-zA-Z0-9])?\.)*[a-zA-Z]{2,}\.?$/,
+    label: /^(@|(\*|[a-zA-Z0-9_]([a-zA-Z0-9_-]{0,61}[a-zA-Z0-9])?)(\.[a-zA-Z0-9_]([a-zA-Z0-9_-]{0,61}[a-zA-Z0-9])?)*)$/
+  };
+
+  function validateRecord(rec, editingIndex) {
+    var errors = [], warnings = [];
+    var name = (rec.name || "@").trim();
+    var value = (rec.value || "").trim();
+
+    if (!RE.label.test(name)) errors.push("Name can only contain letters, numbers, hyphens, underscores and dots.");
+    if (!value) errors.push("Value can't be empty.");
+
+    if (rec.type === "A" && value && !RE.ipv4.test(value)) errors.push("That doesn't look like an IP address. It should look like 5.150.105.12.");
+    if (rec.type === "AAAA" && value && !RE.ipv6.test(value)) errors.push("That doesn't look like an IPv6 address.");
+    if (rec.type === "CNAME") {
+      if (value && !RE.host.test(value)) errors.push("A CNAME has to point at a host name, not an IP address.");
+      if (name === "@") errors.push("You can't put a CNAME on the domain itself. Use an A record instead.");
+      for (var i = 0; i < records.length; i++) {
+        if (i !== editingIndex && records[i].name === name) {
+          errors.push("There is already a " + records[i].type + " record called " + (name === "@" ? DOMAIN : name) + ". A CNAME can't share a name with other records.");
+          break;
+        }
+      }
+    }
+    if (rec.type === "MX" && value && !RE.host.test(value)) errors.push("This needs to be a mail server host name, not an IP address.");
+    if (rec.type === "SRV" && value && !/^\d+\s+\d+\s+\S+$/.test(value)) errors.push("This should be a weight, a port and a target, for example 0 443 mail." + DOMAIN + ".");
+
+    if (rec.type === "TXT" && /^v=spf1/i.test(value)) {
+      for (var k = 0; k < records.length; k++) {
+        if (k !== editingIndex && records[k].type === "TXT" && records[k].name === name && /^v=spf1/i.test(records[k].value)) {
+          errors.push("There is already an SPF record on this name. Two SPF records is a permanent error and mail from your domain will start failing checks. Edit the existing one instead.");
+          break;
+        }
+      }
+      if (!/mailprotect\.org\.uk|mailrelay\.lgfl\.org\.uk/i.test(value)) warnings.push("This SPF record doesn't include the LGfL mail servers. Mail sent through LGfL will fail SPF at the receiving end and is likely to land in junk or be rejected.");
+      if (/[+?]all\s*$/i.test(value)) warnings.push("Ending SPF with +all or ?all lets anyone send mail as your domain. ~all or -all is safer.");
+      if ((value.match(/include:/gi) || []).length > 8) warnings.push("More than 10 DNS lookups in SPF causes a permanent error. You are close to the limit.");
+    }
+
+    if (rec.type === "TXT" && name === "_dmarc") {
+      if (!/^v=DMARC1/i.test(value)) errors.push("A DMARC record has to start with v=DMARC1.");
+      if (/p=none/i.test(value)) warnings.push("p=none only monitors. It does not stop anyone sending mail that looks like it came from your school. Move to p=quarantine once your reports look clean.");
+      if (/\bruf=/i.test(value)) warnings.push("You've set ruf=, which turns on forensic reports. These can contain message headers, subject lines and recipient addresses belonging to staff and pupils, sent to a third party. Only use it if you have a lawful basis and the provider is covered by a data processing agreement.");
+      if (/rua=mailto:[^@]+@(?!.*\.(sch|gov)\.uk)/i.test(value) && !/lgfl/i.test(value)) warnings.push("Aggregate reports are going to an external provider. Reports include sending IP addresses and domains for your school's mail. Check the provider is on your record of processing activities.");
+    }
+
+    if (rec.type === "TXT" && /^v=DKIM1/i.test(value) && name.indexOf("_domainkey") === -1) warnings.push("DKIM keys normally live on a name ending in _domainkey. Check the name you've been given.");
+    if (rec.type === "A" && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.)/.test(value) && name !== "localhost") warnings.push("This is a private or loopback address published in public DNS. It won't work from outside your network and it tells anyone who looks how your internal network is addressed.");
+    if (rec.type === "CNAME" && /\.(azurewebsites\.net|cloudapp\.net|s3\.amazonaws\.com|github\.io|herokuapp\.com)\.?$/i.test(value)) warnings.push("This points at a cloud service. If you ever stop using that service, delete this record too. Records left pointing at unclaimed cloud resources can be taken over by someone else and used to impersonate your school.");
+
+    return { errors: errors, warnings: warnings };
+  }
+
+  /* ---------------------------- filtering ---------------------------- */
+
+  function visibleRecords() {
+    var q = state.search.toLowerCase().trim();
+    var out = [];
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      if (state.types.length && state.types.indexOf(r.type) === -1) continue;
+      if (state.hideManaged && isLocked(r)) continue;
+      if (q) {
+        var hay = (fqdn(r) + " " + r.type + " " + r.value + " " + purposeText(r)).toLowerCase();
+        if (hay.indexOf(q) === -1) continue;
+      }
+      out.push({ rec: r, index: i });
+    }
+
+    function nameKey(r) { return r.name === "@" ? "\u0000" : r.name.toLowerCase(); }
+
+    out.sort(function (a, b) {
+      var x, y;
+      if (state.sortKey === "ttl") { x = a.rec.ttl; y = b.rec.ttl; }
+      else if (state.sortKey === "updated") { x = a.rec.updated; y = b.rec.updated; }
+      else if (state.sortKey === "type") { x = a.rec.type; y = b.rec.type; }
+      else { x = nameKey(a.rec); y = nameKey(b.rec); }
+      if (x < y) return -1 * state.sortDir;
+      if (x > y) return 1 * state.sortDir;
+      // stable tiebreak so records sharing a name stay in a sensible order
+      if (nameKey(a.rec) !== nameKey(b.rec)) return nameKey(a.rec) < nameKey(b.rec) ? -1 : 1;
+      if (a.rec.type !== b.rec.type) return a.rec.type < b.rec.type ? -1 : 1;
+      return a.rec.value < b.rec.value ? -1 : 1;
+    });
+
+    return out;
+  }
+
+  /* ---------------------------- rendering ---------------------------- */
+
+  function nameHtml(r) {
+    if (r.name === "@") return '<span class="mono">' + esc(DOMAIN) + "</span>";
+    var label = r.name;
+    if (label.length > 26) label = label.slice(0, 12) + "\u2026" + label.slice(-6);
+    return '<span title="' + esc(fqdn(r)) + '"><span class="mono fw-semibold">' + esc(label) +
+           '</span><span class="mono name-suffix">.' + esc(DOMAIN) + "</span></span>";
+  }
+
+  function infoHtml(r) {
+    var p = purposeOf(r);
+    if (!p) return '<span class="info-gutter"></span>';
+    return '<button type="button" class="info-dot" data-bs-toggle="popover" data-bs-placement="right" ' +
+           'data-bs-custom-class="dns-popover" data-bs-trigger="focus" ' +
+           'data-bs-title="' + esc(p.title) + '" data-bs-content="' + esc(p.body) + '" ' +
+           'aria-label="What is this record for?"><i class="bi bi-info-circle"></i></button>';
+  }
+
+  function valueHtml(r) {
+    var prefix = "";
+    if (r.type === "MX" || r.type === "SRV") {
+      // Written the way a zone file does it: priority first, then the target
+      prefix = '<span class="prio" title="Priority ' + (r.priority || 0) + '">' + (r.priority || 0) + "</span> ";
+    }
+    return '<div class="value-wrap">' + infoHtml(r) +
+           '<span class="mono value-text">' + prefix + esc(r.value) + "</span>" +
+           "</div>";
+  }
+
+  function actionsHtml(r, idx) {
+    if (isLocked(r)) {
+      return '<button class="btn btn-outline-secondary btn-icon" data-act="locked" data-i="' + idx + '" title="Managed by LGfL, read only. Click to find out why."><i class="bi bi-lock-fill"></i></button> ' +
+             '<button class="btn btn-outline-secondary btn-icon" data-act="copy" data-i="' + idx + '" title="Copy value"><i class="bi bi-clipboard"></i></button>';
+    }
+    return '<button class="btn btn-outline-dark btn-icon" data-act="edit" data-i="' + idx + '" title="Edit record"><i class="bi bi-pencil"></i></button> ' +
+           '<button class="btn btn-outline-danger btn-icon" data-act="delete" data-i="' + idx + '" title="Delete record"><i class="bi bi-trash3"></i></button> ' +
+           '<button class="btn btn-outline-secondary btn-icon" data-act="copy" data-i="' + idx + '" title="Copy value"><i class="bi bi-clipboard"></i></button>';
+  }
+
+  function renderSortIndicators() {
+    document.querySelectorAll("#recordTable th.sortable").forEach(function (th) {
+      var key = th.getAttribute("data-sort");
+      var icon = th.querySelector(".sort-icon");
+      var active = key === state.sortKey;
+      var asc = state.sortDir === 1;
+      th.classList.toggle("is-sorted", active);
+      th.setAttribute("aria-sort", active ? (asc ? "ascending" : "descending") : "none");
+      if (icon) {
+        icon.className = "bi sort-icon " +
+          (active ? (asc ? "bi-arrow-up" : "bi-arrow-down") : "bi-arrow-down-up");
+      }
+    });
+  }
+
+  function renderTable() {
+    var rows = visibleRecords();
+    var html = "", cardHtml = "";
+
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i].rec, idx = rows[i].index;
+
+      html +=
+        '<tr class="' + (isLocked(r) ? "row-locked" : "") + '">' +
+        '<td class="mono name-cell">' + nameHtml(r) + "</td>" +
+        '<td><span class="type-badge t-' + r.type + '">' + r.type + "</span></td>" +
+        '<td class="value-cell">' + valueHtml(r) + "</td>" +
+        '<td class="col-meta" title="' + r.ttl + ' seconds">' + fmtTtl(r.ttl) + "</td>" +
+        '<td class="col-meta" title="' + fmtDate(r.updated) + '">' + fmtDay(r.updated) + "</td>" +
+        '<td class="text-end text-nowrap">' + actionsHtml(r, idx) + "</td>" +
+        "</tr>";
+
+      cardHtml +=
+        '<div class="record-card p-3 mb-2' + (isLocked(r) ? " is-locked" : "") + '">' +
+        '<div class="d-flex justify-content-between align-items-start gap-2 mb-2">' +
+        '<div style="word-break:break-all;font-size:.82rem">' + nameHtml(r) + "</div>" +
+        '<span class="type-badge t-' + r.type + '">' + r.type + "</span>" +
+        "</div>" +
+        '<div class="mb-2" style="word-break:break-all">' + valueHtml(r) + "</div>" +
+        '<div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">' +
+        '<div class="text-muted" style="font-size:.75rem" title="' + fmtDate(r.updated) + '">TTL ' + fmtTtl(r.ttl) + " &middot; " + fmtDay(r.updated) + "</div>" +
+        '<div class="text-nowrap">' + actionsHtml(r, idx) + "</div>" +
+        "</div>" +
+        "</div>";
+    }
+
+    renderSortIndicators();
+    disposePopovers();
+    $("recordTableBody").innerHTML = html;
+    $("recordCards").innerHTML = cardHtml;
+    initPopovers();
+    $("emptyState").classList.toggle("d-none", rows.length > 0);
+
+    $("resultCount").innerHTML =
+      "Showing <strong>" + rows.length + "</strong> of " + records.length + " records";
+  }
+
+  var popovers = [];
+
+  function disposePopovers() {
+    popovers.forEach(function (p) { try { p.dispose(); } catch (e) {} });
+    popovers = [];
+  }
+
+  function initPopovers() {
+    document.querySelectorAll('[data-bs-toggle="popover"]').forEach(function (el) {
+      popovers.push(new bootstrap.Popover(el, { container: "body", html: false }));
+    });
+  }
+
+  function renderChangeLog() {
+    var html = "";
+    for (var i = 0; i < changeLog.length; i++) {
+      var c = changeLog[i];
+      var cls = c.action === "INSERT" ? "text-success" : c.action === "DELETE" ? "text-danger" : "text-primary";
+      html +=
+        "<tr>" +
+        '<td class="text-muted" style="font-size:.78rem">' + fmtDate(c.when) + "</td>" +
+        '<td class="' + cls + ' fw-semibold" style="font-size:.75rem">' + c.action + "</td>" +
+        '<td><span class="type-badge t-' + c.type + '">' + c.type + "</span></td>" +
+        '<td class="mono">' + esc(c.record) + "</td>" +
+        "<td>" + esc(c.change) + "</td>" +
+        '<td class="text-muted" style="font-size:.78rem">' + esc(c.by) + "</td>" +
+        "</tr>";
+    }
+    $("changeLogBody").innerHTML = html;
+  }
+
+  function renderTypeFilters() {
+    var counts = {}, total = 0;
+    records.forEach(function (r) {
+      if (state.hideManaged && isLocked(r)) return;
+      counts[r.type] = (counts[r.type] || 0) + 1;
+      total++;
+    });
+    var html = '<button type="button" class="btn btn-outline-dark filter-chip ' + (state.types.length ? "" : "active") +
+               '" data-type=""><span class="chip-label">All</span><span class="chip-count">' + total + "</span></button>";
+    TYPES.forEach(function (t) {
+      if (!counts[t]) return;
+      html += '<button type="button" class="btn btn-outline-dark filter-chip ' + (state.types.indexOf(t) > -1 ? "active" : "") +
+              '" data-type="' + t + '"><span class="chip-label">' + t + '</span><span class="chip-count">' + counts[t] + "</span></button>";
+    });
+    $("typeFilters").innerHTML = html;
+  }
+
+  function stampChecked() {
+    var d = new Date();
+    var pad = function (n) { return n < 10 ? "0" + n : "" + n; };
+    $("lastChecked").textContent = "Last checked " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+
+  /* ---------------------------- modals ---------------------------- */
+
+  var recordModal, deleteModal, lockedModal, deleteTargetIndex = null;
+
+  var HINTS = {
+    A: { label: "Points to", hint: "The IP address this name should point at.", ph: "5.150.105.12" },
+    AAAA: { label: "Points to", hint: "The IPv6 address this name should point at.", ph: "2a02:c7f::1" },
+    CNAME: { label: "Points to", hint: "The host name this is an alias for. Not an IP address.", ph: "mail.lgflmail.org" },
+    MX: { label: "Points to", hint: "The mail server that receives email for this domain.", ph: "mx.lgflmail.org" },
+    TXT: { label: "Value", hint: "Paste the value exactly as your provider gave it, without the surrounding quotes.", ph: "MS=ms12345678" },
+    SRV: { label: "Service details", hint: "Weight, port and target, separated by spaces.", ph: "0 443 mail.lgflmail.org" },
+    CAA: { label: "Value", hint: "Flags, tag and value, separated by spaces.", ph: '0 issue "sectigo.com"' }
+  };
+
+  function buildTypeOptions() {
+    $("fType").innerHTML = ADDABLE_TYPES.map(function (ty) {
+      return '<option value="' + ty + '">' + ty + "</option>";
+    }).join("");
+  }
+
+  function syncTypeUi() {
+    var t = $("fType").value, h = HINTS[t] || HINTS.TXT;
+    $("fValueLabel").textContent = h.label;
+    $("fValueHint").textContent = h.hint;
+    $("fValue").placeholder = h.ph;
+    $("priorityWrap").classList.toggle("d-none", t !== "MX" && t !== "SRV");
+    liveValidate();
+  }
+
+  function readForm() {
+    var name = $("fName").value.trim();
+    var t = $("fType").value;
+    return {
+      name: name === "" ? "@" : name,
+      type: t,
+      value: $("fValue").value.trim(),
+      ttl: parseInt($("fTtl").value, 10),
+      priority: (t === "MX" || t === "SRV") ? (parseInt($("fPriority").value, 10) || 0) : undefined
+    };
+  }
+
+  function liveValidate() {
+    var rec = readForm();
+    var res = validateRecord(rec, state.editIndex);
+    var html = "";
+    res.errors.forEach(function (e) {
+      html += '<div class="alert alert-danger py-2 small mb-2"><i class="bi bi-x-circle me-1"></i>' + esc(e) + "</div>";
+    });
+    res.warnings.forEach(function (w) {
+      html += '<div class="alert alert-warning py-2 small mb-2"><i class="bi bi-exclamation-triangle me-1"></i>' + esc(w) + "</div>";
+    });
+    $("validationPanel").innerHTML = html;
+
+    var needAck = res.errors.length === 0 && res.warnings.length > 0;
+    $("ackWrap").classList.toggle("d-none", !needAck);
+    if (!needAck) $("fAck").checked = false;
+
+    $("saveRecordBtn").disabled = res.errors.length > 0 || (needAck && !$("fAck").checked);
+    return res;
+  }
+
+  function openAdd() {
+    state.editIndex = null;
+    $("recordModalTitle").textContent = "Add record";
+    $("fType").value = "A"; $("fType").disabled = false;
+    $("fName").value = ""; $("fName").placeholder = "www"; $("fName").disabled = false;
+    $("fValue").value = ""; $("fTtl").value = "3600"; $("fPriority").value = "10";
+    $("fAck").checked = false;
+    $("recordNote").classList.add("d-none");
+    $("deleteFromModal").classList.add("d-none");
+    $("saveRecordBtn").textContent = "Add record";
+    syncTypeUi();
+    recordModal.show();
+  }
+
+  function openEdit(index) {
+    var r = records[index];
+    state.editIndex = index;
+    $("recordModalTitle").textContent = "Edit record";
+    $("fType").value = r.type; $("fType").disabled = true;
+    $("fName").value = r.name === "@" ? "" : r.name;
+    $("fName").placeholder = r.name === "@" ? "(the domain itself)" : "";
+    $("fName").disabled = true;
+    $("fValue").value = r.value;
+    $("fTtl").value = String(r.ttl);
+    $("fPriority").value = String(r.priority || 10);
+    $("fAck").checked = false;
+    $("saveRecordBtn").textContent = "Save changes";
+    $("deleteFromModal").classList.remove("d-none");
+    if (r.note) {
+      $("recordNoteText").textContent = r.note;
+      $("recordNote").classList.remove("d-none");
+    } else {
+      $("recordNote").classList.add("d-none");
+    }
+    syncTypeUi();
+    recordModal.show();
+  }
+
+  function recordSummaryHtml(r) {
+    var rows = [["Record", fqdn(r)], ["Type", r.type]];
+    if ((r.type === "MX" || r.type === "SRV") && r.priority !== undefined) {
+      rows.push(["Priority", String(r.priority)]);
+    }
+    rows.push([(HINTS[r.type] && HINTS[r.type].label) || "Value", r.value]);
+    rows.push(["TTL", fmtTtl(r.ttl) + " (" + r.ttl + " seconds)"]);
+    var html = '<dl class="record-summary">';
+    rows.forEach(function (x) {
+      html += "<dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd>";
+    });
+    return html + "</dl>";
+  }
+
+  function openLocked(index) {
+    var r = records[index];
+    $("lockedPreview").innerHTML = recordSummaryHtml(r);
+    $("lockedReason").textContent = lockReason(r);
+    lockedModal.show();
+  }
+
+  function openDelete(index) {
+    var r = records[index];
+    deleteTargetIndex = index;
+    $("deletePreview").innerHTML = recordSummaryHtml(r);
+    var impact = "";
+    if (r.type === "TXT" && /^v=spf1/i.test(r.value)) impact = "Removing your SPF record means other organisations can no longer tell which servers are allowed to send mail as your domain. Mail from your school is more likely to be treated as spam, and it gets easier for someone to spoof your address.";
+    else if (r.name === "_dmarc") impact = "Removing DMARC turns off your reporting and any protection against people spoofing your domain.";
+    else if (r.type === "CNAME" && /sectigo\.com/i.test(r.value)) impact = "This is a certificate validation record. Deleting it can stop a certificate renewing, which would leave a site showing security warnings.";
+    $("deleteImpact").innerHTML = impact ? '<i class="bi bi-exclamation-octagon me-1"></i>' + esc(impact) : "";
+    $("deleteImpact").classList.toggle("d-none", !impact);
+    deleteModal.show();
+  }
+
+  function logChange(action, type, record, change) {
+    changeLog.unshift({ when: new Date().toISOString(), action: action, type: type, record: record, change: change, by: "You" });
+    renderChangeLog();
+  }
+
+  /* ---------------------------- wiring ---------------------------- */
+
+  function init() {
+    recordModal = new bootstrap.Modal($("recordModal"));
+    deleteModal = new bootstrap.Modal($("deleteModal"));
+    lockedModal = new bootstrap.Modal($("lockedModal"));
+
+    buildTypeOptions();
+    renderTypeFilters();
+    renderTable();
+    renderChangeLog();
+    stampChecked();
+
+    $("searchInput").addEventListener("input", function (e) { state.search = e.target.value; renderTable(); });
+    $("clearSearch").addEventListener("click", function () { $("searchInput").value = ""; state.search = ""; renderTable(); });
+
+    $("typeFilters").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-type]");
+      if (!btn) return;
+      var t = btn.getAttribute("data-type");
+      if (t === "") state.types = [];
+      else {
+        var i = state.types.indexOf(t);
+        if (i > -1) state.types.splice(i, 1); else state.types.push(t);
+      }
+      renderTypeFilters();
+      renderTable();
+    });
+
+    $("hideManaged").addEventListener("change", function (e) { state.hideManaged = e.target.checked; renderTypeFilters(); renderTable(); });
+
+    document.querySelectorAll("th.sortable").forEach(function (th) {
+      th.addEventListener("click", function () {
+        var key = th.getAttribute("data-sort");
+        if (state.sortKey === key) state.sortDir *= -1;
+        else { state.sortKey = key; state.sortDir = 1; }
+        renderTable();
+      });
+    });
+
+    function handleAction(e) {
+      var btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      var act = btn.getAttribute("data-act");
+      var idx = parseInt(btn.getAttribute("data-i"), 10);
+      if (act === "edit") openEdit(idx);
+      else if (act === "delete") openDelete(idx);
+      else if (act === "locked") openLocked(idx);
+      else if (act === "copy") {
+        navigator.clipboard.writeText(records[idx].value).then(
+          function () { toast("Value copied to clipboard."); },
+          function () { toast("Couldn't copy. Select the value and copy it manually."); }
+        );
+      }
+    }
+
+    $("recordTableBody").addEventListener("click", handleAction);
+    $("recordCards").addEventListener("click", handleAction);
+
+    $("addRecordBtn").addEventListener("click", openAdd);
+    $("fType").addEventListener("change", syncTypeUi);
+    ["fName", "fValue", "fTtl", "fPriority"].forEach(function (id) { $(id).addEventListener("input", liveValidate); });
+    $("fAck").addEventListener("change", liveValidate);
+
+    $("saveRecordBtn").addEventListener("click", function () {
+      var res = liveValidate();
+      if (res.errors.length) return;
+      var form = readForm();
+      if (state.editIndex === null) {
+        var rec = { name: form.name, type: form.type, value: form.value, ttl: form.ttl, priority: form.priority, updated: new Date().toISOString() };
+        records.push(rec);
+        logChange("INSERT", rec.type, rec.name, "Added " + rec.value);
+        toast("Record added. It can take up to " + fmtTtl(rec.ttl) + " to reach every DNS server.");
+      } else {
+        var r = records[state.editIndex];
+        var oldValue = r.value;
+        r.value = form.value;
+        r.ttl = form.ttl;
+        if (form.priority !== undefined) r.priority = form.priority;
+        r.updated = new Date().toISOString();
+        logChange("UPDATE", r.type, r.name, oldValue === form.value ? "TTL changed to " + form.ttl : oldValue + " to " + form.value);
+        toast("Record saved. It can take up to " + fmtTtl(r.ttl) + " to reach every DNS server.");
+      }
+        renderTable();
+      recordModal.hide();
+    });
+
+    $("deleteFromModal").addEventListener("click", function () {
+      var i = state.editIndex;
+      recordModal.hide();
+      setTimeout(function () { openDelete(i); }, 300);
+    });
+
+    $("confirmDeleteBtn").addEventListener("click", function () {
+      var r = records[deleteTargetIndex];
+      logChange("DELETE", r.type, r.name, "Removed " + r.value);
+      records.splice(deleteTargetIndex, 1);
+        renderTable();
+      deleteModal.hide();
+      toast("Record deleted.");
+    });
+
+    $("refreshBtn").addEventListener("click", function () {
+      stampChecked();
+      renderTable();
+      toast("Zone re-read from the name servers.");
+    });
+
+    $("exportBtn").addEventListener("click", function () {
+      var lines = ["name,type,priority,value,ttl,updated,managed_by,purpose"];
+      records.forEach(function (r) {
+        lines.push([
+          fqdn(r), r.type, r.priority || 0,
+          '"' + r.value.replace(/"/g, '""') + '"',
+          r.ttl, r.updated,
+          isLocked(r) ? "LGfL" : "School",
+          '"' + (purposeOf(r) || "") + '"'
+        ].join(","));
+      });
+      var blob = new Blob([lines.join("\n")], { type: "text/csv" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = DOMAIN + "-dns-records.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast("Export downloaded. This download is recorded in the site audit log.");
+    });
+
+    $("domainSelect").addEventListener("change", function (e) {
+      toast("In the live page this would load the zone for <strong>" + esc(e.target.value) + "</strong>.");
+      e.target.value = DOMAIN;
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+    </script>
+  </body>
+</html>
